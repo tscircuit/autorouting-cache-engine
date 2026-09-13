@@ -32,7 +32,8 @@ export const denormalizeTraces = ({
     if (el.type !== "pcb_trace") return acc
     if (!el.pcb_trace_id) return acc
 
-    const pcbTraceIdNumber = parseInt(el.pcb_trace_id.split("_").pop()!)
+    const traceNumber = el.pcb_trace_id.match(/^pcb_trace_(\d+)(?:_|$)/)?.[1]
+    const pcbTraceIdNumber = Number(traceNumber)
     if (Number.isNaN(pcbTraceIdNumber)) return acc
     return Math.max(acc, pcbTraceIdNumber)
   }, -1)
