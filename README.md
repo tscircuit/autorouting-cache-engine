@@ -137,6 +137,13 @@ same for the same autorouting problem, these are the rules:
     number
 - Obstacles that are not connected to any trace should be given `"net": null`
 - `nets_to_route` is a sorted array of integers indicating the nets to route
+- `net_properties` uses the largest explicit minimum trace thickness in each
+  connected net, falling back to the default only when no minimum is specified.
+- When direct traces in a net have widths that differ from this net-wide value,
+  `direct_connections` records every direct trace in that net with its own
+  effective width and sorted, translated PCB port positions and layers. This
+  preserves the association between a branch and its width without including
+  source IDs. Nets with a uniform width need no additional connection records.
 - `allowed_layers` indicates the layers that the autorouting is allowed to use
   for the solution
 - The normalized objects are translated to be centered about the "region of interest" which is the smallest bounding box that contains all the nets to connect
