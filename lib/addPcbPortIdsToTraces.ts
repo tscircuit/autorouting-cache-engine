@@ -14,6 +14,16 @@ export const findPcbPortForRoutePoint = (
     routePoint.route_type === "through_pad"
       ? routePoint[endpoint]
       : { x: routePoint.x, y: routePoint.y }
+  const routePointLayer =
+    routePoint.route_type === "wire"
+      ? routePoint.layer
+      : routePoint.route_type === "through_pad"
+        ? endpoint === "start"
+          ? routePoint.start_layer
+          : routePoint.end_layer
+        : endpoint === "start"
+          ? routePoint.from_layer
+          : routePoint.to_layer
 
   // HACK: if the route point is less than 0.1mm away from a pcb_port we'll say
   // it's connected.
@@ -22,6 +32,7 @@ export const findPcbPortForRoutePoint = (
   )
   const pcbPortsWithin01mm = pcbPorts.filter((pcbPort) => {
     return (
+      pcbPort.layers.includes(routePointLayer) &&
       Math.abs(pcbPort.x - routePointPosition.x) < 0.1 &&
       Math.abs(pcbPort.y - routePointPosition.y) < 0.1
     )
