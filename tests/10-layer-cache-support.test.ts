@@ -127,6 +127,11 @@ test("layer count is included in the cache key", () => {
 
 test("through-pad endpoints can be matched to PCB ports", () => {
   const circuitJson = makeCircuitWithLayerCount(10)
+  for (const element of circuitJson) {
+    if (element.type !== "pcb_port") continue
+    if (element.pcb_port_id === "pcb_port_0") element.layers = ["inner7"]
+    if (element.pcb_port_id === "pcb_port_2") element.layers = ["inner8"]
+  }
   const throughPad = {
     route_type: "through_pad" as const,
     start: { x: 5.5, y: 0 },
