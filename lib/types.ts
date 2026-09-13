@@ -88,10 +88,17 @@ export type NormalizedObject =
   | NormalizedHole
   | NormalizedTraceObstacle
 
+export interface NormalizedDirectConnection {
+  net: number
+  trace_thickness: string
+  points: Array<{ x: string; y: string; layers: string[] }>
+}
+
 export type NormalizedAutoroutingJson = {
   allowed_layers: number
   nets_to_route: number[]
   net_properties: Record<number, { trace_thickness: string }>
+  direct_connections?: NormalizedDirectConnection[]
   sorted_normalized_objects: NormalizedObject[]
 }
 

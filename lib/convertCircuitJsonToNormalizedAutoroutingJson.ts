@@ -8,6 +8,7 @@ import type {
   NormalizationOptions,
   NormalizationTransform,
   NormalizedAutoroutingJson,
+  NormalizedDirectConnection,
   NormalizedObject,
 } from "./types"
 
@@ -122,10 +123,12 @@ export const convertCircuitJsonToNormalizedAutoroutingJson = (
 
       return {
         net: connNet,
+        trace_thickness:
+          trace.min_trace_thickness?.toFixed(2) ?? defaultTraceThickness,
         route: ports.map((port: any) => ({
           x: (port.x - offsetX).toFixed(2),
           y: (port.y - offsetY).toFixed(2),
-          layers: port.layers,
+          layers: [...port.layers].sort(),
         })),
       }
     })
@@ -187,6 +190,7 @@ export const convertCircuitJsonToNormalizedAutoroutingJson = (
   ).sort()
 
   const netProperties: Record<number, { trace_thickness: string }> = {}
+  const explicitThicknessByNet = new Map<number, number>()
 
   for (const el of circuitJson) {
     if (el.type === "source_trace") {
@@ -195,14 +199,20 @@ export const convertCircuitJsonToNormalizedAutoroutingJson = (
 
       if (!netNumber) continue
 
-      if (netProperties[netNumber]) continue
-
-      // Get trace thickness from the element or use default
-      const thickness =
-        el.min_trace_thickness?.toFixed(2).toString() ?? defaultTraceThickness
+      if (el.min_trace_thickness !== undefined) {
+        explicitThicknessByNet.set(
+          netNumber,
+          Math.max(
+            explicitThicknessByNet.get(netNumber) ?? el.min_trace_thickness,
+            el.min_trace_thickness,
+          ),
+        )
+      }
 
       netProperties[netNumber] = {
-        trace_thickness: thickness,
+        trace_thickness:
+          explicitThicknessByNet.get(netNumber)?.toFixed(2) ??
+          defaultTraceThickness,
       }
     }
   }
@@ -216,11 +226,45 @@ export const convertCircuitJsonToNormalizedAutoroutingJson = (
     }
   }
 
+  // Direct traces retain their own widths even when a named-net connection
+  // uses the maximum. Include endpoint associations when one width cannot
+  // describe every direct branch in a net.
+  const directConnections: NormalizedDirectConnection[] = traces.flatMap(
+    (trace) => {
+      const net = connNetToNetNumber.get(trace.net!)
+      if (net === undefined || trace.route.length < 2) return []
+      return [
+        {
+          net,
+          trace_thickness: trace.trace_thickness,
+          points: [...trace.route].sort((a, b) =>
+            JSON.stringify(a).localeCompare(JSON.stringify(b)),
+          ),
+        },
+      ]
+    },
+  )
+  const netsWithBranchWidths = new Set(
+    directConnections
+      .filter(
+        (connection) =>
+          Number(connection.trace_thickness) !==
+          Number(netProperties[connection.net]!.trace_thickness),
+      )
+      .map((connection) => connection.net),
+  )
+  const normalizedDirectConnections = directConnections
+    .filter((connection) => netsWithBranchWidths.has(connection.net))
+    .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
+
   const normalizedAutoroutingJson: NormalizedAutoroutingJson = {
     allowed_layers: allowedLayers,
     nets_to_route: netsToRoute,
     net_properties: netProperties,
     sorted_normalized_objects: normalizedObstacles,
+    ...(normalizedDirectConnections.length > 0 && {
+      direct_connections: normalizedDirectConnections,
+    }),
   }
 
   // Build netInfo by collecting source trace and net information
