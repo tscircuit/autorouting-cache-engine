@@ -74,6 +74,8 @@ export interface NormalizedTraceObstacle {
     x2: string
     y2: string
     layer: string
+    width: string
+    end_width?: string
   }>
   vias: Array<{
     x: string

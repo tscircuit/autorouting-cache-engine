@@ -24,13 +24,17 @@ export const getRouteSegmentsFromTrace = (
         x2: (Number(next.x) - offsetX).toFixed(2),
         y2: (Number(next.y) - offsetY).toFixed(2),
         layer: current.layer,
+        width: Number(current.width).toFixed(2),
+        ...(trace.route_thickness_mode === "interpolated"
+          ? { end_width: Number(next.width).toFixed(2) }
+          : {}),
       })
     }
   }
 
   segments.sort((a, b) =>
-    `${a.layer},${a.x1},${a.y1},${a.x2},${a.y2}`.localeCompare(
-      `${b.layer},${b.x1},${b.y1},${b.x2},${b.y2}`,
+    `${a.layer},${a.x1},${a.y1},${a.x2},${a.y2},${a.width},${a.end_width ?? ""}`.localeCompare(
+      `${b.layer},${b.x1},${b.y1},${b.x2},${b.y2},${b.width},${b.end_width ?? ""}`,
     ),
   )
 
