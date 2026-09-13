@@ -71,6 +71,7 @@ test("testset1 should be equal despite translation", () => {
           "route_segments": [
             {
               "layer": "top",
+              "width": "0.16",
               "x1": "-1.20",
               "x2": "-1.20",
               "y1": "0.00",
@@ -78,6 +79,7 @@ test("testset1 should be equal despite translation", () => {
             },
             {
               "layer": "top",
+              "width": "0.16",
               "x1": "-1.20",
               "x2": "-3.50",
               "y1": "1.30",
@@ -85,6 +87,7 @@ test("testset1 should be equal despite translation", () => {
             },
             {
               "layer": "top",
+              "width": "0.16",
               "x1": "-3.50",
               "x2": "-3.50",
               "y1": "1.30",
@@ -92,6 +95,7 @@ test("testset1 should be equal despite translation", () => {
             },
             {
               "layer": "top",
+              "width": "0.16",
               "x1": "2.50",
               "x2": "-1.20",
               "y1": "0.00",
